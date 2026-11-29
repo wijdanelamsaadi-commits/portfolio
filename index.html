@@ -1780,17 +1780,22 @@
         });
 
         const revealElements = document.querySelectorAll('.reveal');
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach((entry, index) => {
-                if (entry.isIntersecting) {
-                    setTimeout(() => {
-                        entry.target.classList.add('active');
-                    }, index * 100);
-                }
+        if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            revealElements.forEach(el => {
+                el.style.transition = 'none';
+                el.classList.add('active');
             });
-        }, { threshold: 0.1 });
-
-        revealElements.forEach(el => observer.observe(el));
+        } else {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry, index) => {
+                    if (entry.isIntersecting) {
+                        observer.unobserve(entry.target);
+                        setTimeout(() => entry.target.classList.add('active'), index * 100);
+                    }
+                });
+            }, { threshold: 0.1 });
+            revealElements.forEach(el => observer.observe(el));
+        }
 
         function sendEmail() {
             const name = document.querySelector('.contact-form input[type="text"]').value;
